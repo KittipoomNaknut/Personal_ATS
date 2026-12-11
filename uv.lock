@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 
 [manifest]
@@ -788,14 +788,14 @@ wheels = [
 
 [[package]]
 name = "pythainlp"
-version = "5.4.0"
+version = "5.4.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9f/7f/7fa41bea1a9927eedf831f6ddcd71e104650c4881260984575fe4b84cc55/pythainlp-5.4.0.tar.gz", hash = "sha256:85cd4eed4a5a942c978d751be969a496581d7acc250fc9c8a2d54088cb6d19cd", size = 21481113, upload-time = "2026-10-09T00:59:27.424Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e9/2e/522718833e542af4cd10d2b1e6be5c46e366d547b7640c29168d66c9b1ec/pythainlp-5.4.1.tar.gz", hash = "sha256:35a05b5e4f3b266a4ad79c22b742ce50bc9d2bee608bd3c2d3e1ef3054f9229b", size = 21481173, upload-time = "2026-12-07T13:17:37.921Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6d/13/3304199eec02b89573b6042078fd780e627d6637228dd6f69fad45f3262e/pythainlp-5.4.0-py3-none-any.whl", hash = "sha256:9239753df877202da1a50dd2842d9569eff764034f31f20222b3df4def5df193", size = 21936258, upload-time = "2026-10-09T00:59:24.506Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/d1/241aa8e12c7303899cd50e14c1d4e543e5bde84e4c8b883617f04d931963/pythainlp-5.4.1-py3-none-any.whl", hash = "sha256:dc3b1cbc1abb954f67cc3404806f4724fc6670211cb33374dcd69ec2f0f81f45", size = 21961255, upload-time = "2026-12-07T13:17:35.237Z" },
 ]
 
 [[package]]
