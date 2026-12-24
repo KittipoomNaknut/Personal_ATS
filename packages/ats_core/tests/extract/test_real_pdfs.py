@@ -12,8 +12,9 @@ from pathlib import Path
 import pytest
 from builders import CLEAN_RESUME_LINES, HIDDEN_KEYWORDS, THAI_RESUME_LINES
 
+from ats_core.checks.issues import IssueCode
+from ats_core.checks.parseability import audit
 from ats_core.extract import ExtractedDocument, extract_document
-from ats_core.parseability import IssueCode, audit
 
 FIXTURES = Path(__file__).parent.parent / "fixtures" / "libreoffice"
 

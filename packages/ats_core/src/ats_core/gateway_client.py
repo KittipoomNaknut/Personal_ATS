@@ -17,7 +17,13 @@ from typing import Any, Final
 
 from ats_core.analysis.models import Bullet
 
-__all__ = ["GatewayClient", "GatewayError", "TaskResult", "default_socket_path"]
+__all__ = [
+    "GatewayClient",
+    "GatewayError",
+    "TaskResult",
+    "UnixHTTPConnection",
+    "default_socket_path",
+]
 
 DEFAULT_TIMEOUT_SECONDS: Final = 660.0  # a high-effort answer can take minutes
 
@@ -60,7 +66,7 @@ class TaskResult:
     prompt_version: str
 
 
-class _UnixConnection(http.client.HTTPConnection):
+class UnixHTTPConnection(http.client.HTTPConnection):
     def __init__(self, path: Path, timeout: float) -> None:
         super().__init__("gateway", timeout=timeout)
         self._path = path
@@ -77,7 +83,7 @@ class GatewayClient:
         self.timeout = timeout
 
     def _request(self, method: str, path: str, body: Mapping[str, Any] | None = None) -> Any:
-        connection = _UnixConnection(self.socket_path, self.timeout)
+        connection = UnixHTTPConnection(self.socket_path, self.timeout)
         try:
             payload = json.dumps(body).encode() if body is not None else None
             headers = {"Content-Type": "application/json"} if payload is not None else {}

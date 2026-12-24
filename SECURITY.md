@@ -9,6 +9,12 @@ Please **do not** open a public issue. Use GitHub's
 [private vulnerability reporting](https://github.com/KittipoomNaknut/Personal_ATS/security/advisories/new).
 You can expect an acknowledgement within 7 days.
 
+## Known vulnerabilities in dependencies
+
+| ID | Package | Status |
+|---|---|---|
+| [CVE-2026-137940](docs/security/CVE-2026-137940.md) | pillow 13.0.0 | Mitigated, waiting for the 13.1.0 release |
+
 ## Rules for contributors
 
 - Never commit secrets: API keys, tokens, `.env` files, kubeconfigs, certificates.
@@ -16,7 +22,7 @@ You can expect an acknowledgement within 7 days.
 - Never commit real resumes or job applications. Use synthetic fixtures.
 - The Anthropic API key lives only in the OS keyring and in an encrypted
   Kubernetes Secret mounted into `llm-gateway`. No other component may read it.
-- Logs must go through `ats_core.redaction.SecretRedactingFilter`.
+- Logs must go through `ats_core.privacy.secrets.SecretRedactingFilter`.
 
 ## If a key is leaked
 

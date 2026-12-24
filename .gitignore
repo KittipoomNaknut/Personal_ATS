@@ -43,3 +43,6 @@ models/
 .vscode/
 *.swp
 .DS_Store
+
+# ── Teaching material (local only for now) ───────────────────────────────
+learn/
