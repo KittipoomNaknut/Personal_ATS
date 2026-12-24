@@ -6,11 +6,11 @@ import argparse
 import calendar
 import csv
 from collections.abc import Mapping
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import TextIO
 
-from ats_core.billing.ledger import Ledger
+from ats_core.billing.ledger import BILLING_TZ, Ledger
 from ats_core.cli.common import EXIT_USAGE, CliError
 from ats_core.paths import ledger_path
 
@@ -44,7 +44,7 @@ def _decimal(value: str | None, flag: str) -> Decimal | None:
 
 
 def costs(args: argparse.Namespace, out: TextIO, env: Mapping[str, str]) -> None:
-    start, end = _period(args, date.today())
+    start, end = _period(args, datetime.now(BILLING_TZ).date())
     fx = _decimal(args.fx, "--fx")
     markup = _decimal(args.markup, "--markup") or Decimal(0)
     with Ledger(ledger_path(env)) as ledger:

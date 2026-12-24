@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterator
-from datetime import UTC, datetime
+from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 
@@ -11,7 +11,7 @@ import pytest
 from fakes import FAKE_KEY, FakeApi, fallback_block, iteration, message_json, usage
 
 from ats_core.billing.budget import DailyBudget
-from ats_core.billing.ledger import CallRecord, Ledger
+from ats_core.billing.ledger import BILLING_TZ, CallRecord, Ledger
 from ats_core.billing.pricing import Usage, default_price_table
 from ats_core.privacy.pii import PiiKind
 from ats_gateway.claude.caller import (
@@ -305,7 +305,8 @@ def test_calls_are_attributed(ledger: Ledger) -> None:
     api.reply(message_json())
     caller_for(api, ledger).call(REQUEST, analysis_id=analysis, client_id=client.id)
     assert ledger.analysis_cost(analysis) == Decimal("0.08")
-    (total,) = ledger.costs_by_client(datetime.now(UTC).date(), datetime.now(UTC).date())
+    today = datetime.now(BILLING_TZ).date()
+    (total,) = ledger.costs_by_client(today, today)
     assert total.nickname == "A"
 
 

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import io
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, tzinfo
 from decimal import Decimal
+from importlib import import_module
 from pathlib import Path
 
 import pytest
@@ -138,11 +139,20 @@ def test_costs_errors(
     assert message in capsys.readouterr().err
 
 
-def test_costs_default_is_current_month(env: dict[str, str]) -> None:
+def test_costs_default_is_current_billing_month(
+    env: dict[str, str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz: tzinfo | None = None) -> FrozenDatetime:
+            # Still December in UTC, already January in Bangkok.
+            return cls(2026, 12, 31, 18, tzinfo=UTC).astimezone(tz)
+
+    # The package exports a function with the module's name, so import by path.
+    monkeypatch.setattr(import_module("ats_core.cli.costs"), "datetime", FrozenDatetime)
     code, out = run(env, "costs")
-    first = date.today().replace(day=1)
     assert code == EXIT_OK
-    assert out.startswith(f"Costs from {first}")
+    assert out.startswith("Costs from 2027-01-01")
 
 
 def test_forget_with_confirmation(env: dict[str, str]) -> None:

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -12,7 +12,7 @@ import pytest
 from ats_core.analysis.models import Bullet, Verdict
 from ats_core.analysis.pipeline import run_ai_analysis
 from ats_core.analysis.scoring import score_match
-from ats_core.billing.ledger import CallRecord, Ledger
+from ats_core.billing.ledger import BILLING_TZ, CallRecord, Ledger
 from ats_core.billing.pricing import Usage, default_price_table
 from ats_core.gateway_client import GatewayError, TaskResult
 
@@ -296,7 +296,8 @@ def test_analysis_is_recorded_for_the_client(ledger: Ledger) -> None:
         "SELECT client_id, status FROM analyses WHERE id = ?", (analysis.analysis_id,)
     ).fetchone()
     assert tuple(row) == (client.id, "done")
-    (total,) = ledger.costs_by_client(date.today(), date.today())
+    today = datetime.now(BILLING_TZ).date()
+    (total,) = ledger.costs_by_client(today, today)
     assert total.nickname == "น้องเอ"
     assert total.cost_usd == analysis.cost_usd
 
