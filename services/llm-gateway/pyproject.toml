@@ -14,7 +14,7 @@ dependencies = [
 
 [project.scripts]
 ats-gateway = "ats_gateway.server:main"
-atsctl = "ats_gateway.control:main"
+atsctl = "ats_gateway.control.cli:main"
 
 [tool.uv.sources]
 ats-core = { workspace = true }

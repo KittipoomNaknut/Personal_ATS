@@ -1,6 +1,6 @@
 """Where the project keeps its local data (XDG base directories).
 
-Must agree with ``atsctl`` (``ats_gateway.control.Paths``); a test checks that.
+``atsctl`` uses the same data directory (``ats_gateway.control.paths``).
 """
 
 from __future__ import annotations

@@ -22,12 +22,12 @@ import uvicorn
 from ats_core.billing.budget import DailyBudget
 from ats_core.billing.ledger import Ledger, LedgerError
 from ats_core.billing.pricing import default_price_table
-from ats_core.redaction import configure_logging
+from ats_core.privacy.secrets import configure_logging
 from ats_gateway.app import GatewayState, create_app
-from ats_gateway.caller import DEFAULT_FALLBACK_MODEL, DEFAULT_MODEL, ClaudeCaller
-from ats_gateway.environment import API_BASE_URL, environment_problems
-from ats_gateway.keys import KeyFileError, load_api_key
-from ats_gateway.upstream import UpstreamCheckError, verify_upstream
+from ats_gateway.claude.caller import DEFAULT_FALLBACK_MODEL, DEFAULT_MODEL, ClaudeCaller
+from ats_gateway.claude.upstream import UpstreamCheckError, verify_upstream
+from ats_gateway.security.environment import API_BASE_URL, environment_problems
+from ats_gateway.security.keys import KeyFileError, load_api_key
 
 __all__ = ["bind_private_socket", "main", "socket_problems"]
 

@@ -17,7 +17,7 @@ import stat
 import subprocess
 from pathlib import Path
 
-from ats_gateway.control import Paths
+from ats_gateway.control.paths import Paths
 
 ROOT = Path(__file__).resolve().parents[1]
 KEY_PATTERN = re.compile(rb"sk-ant-[A-Za-z0-9_\-]{20,}")
@@ -69,9 +69,10 @@ def main() -> int:
 
     # 3. PII redaction is fully covered by its tests.
     tests = run(
-        "uv", "run", "pytest", "packages/ats_core/tests/test_pii.py", "-q",
+        "uv", "run", "pytest", "packages/ats_core/tests/privacy/test_pii.py", "-q",
         "-p", "no:cacheprovider", "-o", "addopts=",  # drop the project-wide --cov settings
-        "--cov=ats_core.pii", "--cov-report=term", "--cov-fail-under=100",
+        "--cov=ats_core.privacy.pii", "--cov=ats_core.privacy.pii_patterns",
+        "--cov-report=term", "--cov-fail-under=100",
     )  # fmt: skip
     check("PII redaction tests pass with 100% coverage", tests.returncode == 0)
 

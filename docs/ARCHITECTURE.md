@@ -125,7 +125,7 @@ Anthropic Console                OS keyring (GNOME)           k3s (encrypted at 
 - อ่าน key จากไฟล์ครั้งเดียว เก็บในตัวแปร process แล้วส่งให้   `anthropic.Anthropic(api_key=...)` — ไม่เขียนลง env, ไม่ log, ไม่ return ใน response ใดๆ
 - API ภายในเป็นแบบ **task-specific** (`/v1/parse-jd`, `/v1/structure-resume`, `/v1/judge`) ไม่ใช่ proxy ทั่วไป → worker ส่ง prompt อิสระไม่ได้ กำหนด model / system prompt / schema ไว้ฝั่ง gateway
 - ยืนยันตัวผู้เรียกด้วย shared token ภายใน (แยกจาก API key) + NetworkPolicy อนุญาตเฉพาะ worker
-- **PII redaction ก่อนส่ง** (`ats_core.pii`): แทนที่ด้วย placeholder คงที่ต่อค่า (`[EMAIL_1]`) และเก็บ mapping ไว้ในเครื่องเท่านั้น เพื่อแปลงผลลัพธ์กลับตอนแสดง
+- **PII redaction ก่อนส่ง** (`ats_core.privacy.pii`): แทนที่ด้วย placeholder คงที่ต่อค่า (`[EMAIL_1]`) และเก็บ mapping ไว้ในเครื่องเท่านั้น เพื่อแปลงผลลัพธ์กลับตอนแสดง
   - **ลบเสมอ:** ชื่อ-นามสกุล (บรรทัดหัว resume, คำนำหน้า นาย/นางสาว/Mr./Dr., ป้าย "ชื่อ:"), อีเมล (รวมแบบ `[at]`), เบอร์โทรไทย/สากลทุกรูปแบบการเว้นวรรค, เลขบัตรประชาชน (checksum หรือมีป้ายกำกับ), ที่อยู่ (ป้าย "ที่อยู่" หรือ marker ถนน/ซอย/ตำบล/รหัสไปรษณีย์), URL โปรไฟล์ส่วนตัว, LINE/Skype ID
   - **วันเกิด:** ลบวันที่ แต่เก็บอายุโดยประมาณใน placeholder (`[DATE_OF_BIRTH_1 age 31]`) เพราะ JD ไทยมักระบุช่วงอายุ
   - **ข้อมูลอ่อนไหว:** ลบศาสนาและสถานภาพสมรส (ไม่ใช่เกณฑ์ที่ชอบธรรม)
@@ -138,7 +138,7 @@ Anthropic Console                OS keyring (GNOME)           k3s (encrypted at 
 
 **Logging policy (ทุก service):**  
 
-- `logging.Filter` กลาง (ใน `ats_core.logging`) ลบ pattern `sk-ant-[A-Za-z0-9_\-]+`, `Authorization`, `x-api-key` ก่อนเขียน log
+- `logging.Filter` กลาง (ใน `ats_core.privacy.secrets`) ลบ pattern `sk-ant-[A-Za-z0-9_\-]+`, `Authorization`, `x-api-key` ก่อนเขียน log
 - ห้ามตั้ง `ANTHROPIC_LOG=debug` ใน cluster
 - exception handler ของ FastAPI คืน error ทั่วไป ไม่คืน stack trace
 
@@ -286,7 +286,7 @@ final = match × (0.6 + 0.4·parseability)      ; knockout ไม่ผ่าน
 | Refusal | ตรวจ `stop_reason == "refusal"` ก่อนอ่าน content, เปิด server-side `fallbacks: "default"` |
 | Errors | SDK retry 2 ครั้งในตัว, จับ `RateLimitError` → backoff, `APIStatusError` 4xx → ไม่ retry, บันทึก request id |
 | Batch | โหมด "ตรวจ resume หลายเวอร์ชันกับหลาย JD" ใช้ Message Batches (ถูกลง 50%) |
-| Prompt files | เก็บใน `services/llm-gateway/prompts/` เวอร์ชันชัดเจน (`judge.v1.md`) — บันทึกเวอร์ชันลงผลทุกครั้งเพื่อเทียบ eval |
+| Prompt files | เก็บใน `ats_gateway/tasks/prompts/` เวอร์ชันชัดเจน (`judge.v1.md`) — บันทึกเวอร์ชันลงผลทุกครั้งเพื่อเทียบ eval |
 
 ---
 
@@ -314,12 +314,20 @@ eval_cases     (id, resume_doc_id, jd_doc_id, human_score, human_labels_json)
 Personal_ATS/
 ├── docs/ARCHITECTURE.md
 ├── packages/ats_core/          # logic ล้วน ทดสอบได้โดยไม่ต้องมี K8s
-│   ├── extract/  parseability/  redact/  taxonomy/  match/  scoring/  report/
-│   └── logging.py              # redaction filter กลาง
+│   ├── extract/  text/  taxonomy/        # อ่านไฟล์ ภาษา คลัง skill
+│   ├── checks/                           # parseability, keywords (ไม่ใช้ AI)
+│   ├── privacy/                          # ลบ PII, ลบ secret ใน log
+│   ├── analysis/                         # pipeline, หลักฐาน, โหวต, อายุงาน, คะแนน
+│   ├── billing/  report/  cli/
+│   └── gateway_client.py  paths.py
 ├── services/
 │   ├── api/  ui/  worker/  embedder/
 │   └── llm-gateway/            # ที่เดียวที่ import anthropic
-│       └── prompts/
+│       ├── app.py  server.py   # HTTP บน unix socket
+│       ├── claude/             # เรียก API, คิดเงินราย attempt
+│       ├── tasks/              # schema, request, prompts/
+│       ├── security/           # โหลด key, ตรวจ environment
+│       └── control/            # atsctl
 ├── data/taxonomy/              # ESCO subset + aliases.yaml (ไทย/อังกฤษ)
 ├── eval/                       # cases/, labels/, run_eval.py
 ├── k8s/
@@ -464,7 +472,7 @@ atsctl stop                                         # ปิดระบบ ค�
 
 **Schema (SQLite + numbered migrations, ย้ายไป Postgres ได้ในเฟส 4):**
 
-```
+```bash
 clients    (id, nickname, created_at, forgotten_at)
 analyses   (id, client_id, created_at, resume_sha256, jd_sha256, status, prompt_versions, cost_usd)
 llm_calls  (id, analysis_id, client_id, task, requested_model, model, effort,

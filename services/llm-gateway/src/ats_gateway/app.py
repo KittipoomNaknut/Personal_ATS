@@ -17,11 +17,13 @@ from pydantic import BaseModel, ConfigDict, Field
 from ats_core.billing.budget import DailyBudget
 from ats_core.billing.ledger import Ledger, LedgerError
 from ats_gateway import __version__
-from ats_gateway.caller import (
-    BudgetExceededError,
+from ats_gateway.claude.caller import (
     CallResult,
     ClaudeCaller,
     ClaudeRequest,
+)
+from ats_gateway.claude.errors import (
+    BudgetExceededError,
     GatewayError,
     PiiLeakError,
     RefusedError,

@@ -1,0 +1,108 @@
+"""Thai and English labels used by the text report."""
+
+from __future__ import annotations
+
+from typing import Final
+
+from ats_core.checks.issues import Language
+from ats_core.privacy.pii import PiiKind
+
+__all__ = ["LABELS", "PII_LABELS"]
+
+LABELS: Final[dict[Language, dict[str, str]]] = {
+    "en": {
+        "title": "ATS resume check",
+        "format": "Format",
+        "page": "page",
+        "pages": "pages",
+        "parseability": "ATS readability",
+        "no_issues": "No readability problems found.",
+        "fix": "Fix",
+        "critical": "CRITICAL",
+        "warning": "WARNING",
+        "info": "INFO",
+        "sections": "Sections found",
+        "keywords": "Keywords from the job description",
+        "no_jd": "No job description given (use --jd) - keyword matching skipped.",
+        "no_jd_skills": "No recognised skills in the job description.",
+        "required": "Required",
+        "preferred": "Preferred",
+        "synonym": 'resume says "{resume}", job description says "{jd}" - add the exact term',
+        "resume_only": "On the resume but not asked for",
+        "privacy": "Personal data removed before anything is sent to AI",
+        "privacy_none": "No personal data detected.",
+        "ai": "AI match (Claude)",
+        "ai_before": "before the readability adjustment",
+        "components": "Components",
+        "knockout": "Knockout requirement not met",
+        "years": "{need:g}+ years required, {have:g} found",
+        "evidence": "evidence",
+        "reason": "reason",
+        "low_confidence": "low confidence, votes",
+        "notes": "Notes",
+        "cost": "Cost of this analysis",
+        "client": "client",
+        "component_names": "required|preferred|experience|keywords|education",
+    },
+    "th": {
+        "title": "ผลตรวจ resume สำหรับ ATS",
+        "format": "รูปแบบไฟล์",
+        "page": "หน้า",
+        "pages": "หน้า",
+        "parseability": "ความพร้อมให้ ATS อ่าน",
+        "no_issues": "ไม่พบปัญหาการอ่านของ ATS",
+        "fix": "วิธีแก้",
+        "critical": "วิกฤต",
+        "warning": "คำเตือน",
+        "info": "ข้อมูล",
+        "sections": "หัวข้อที่พบ",
+        "keywords": "Keyword ตาม Job Description",
+        "no_jd": "ไม่ได้ระบุ Job Description (ใช้ --jd) จึงข้ามการเทียบ keyword",
+        "no_jd_skills": "ไม่พบ skill ที่รู้จักใน Job Description",
+        "required": "จำเป็น",
+        "preferred": "พิจารณาเป็นพิเศษ",
+        "synonym": 'resume ใช้ "{resume}" แต่ JD ใช้ "{jd}" ควรเพิ่มคำตาม JD',
+        "resume_only": "มีใน resume แต่ JD ไม่ได้ถาม",
+        "privacy": "ข้อมูลส่วนตัวที่จะถูกลบก่อนส่งให้ AI",
+        "privacy_none": "ไม่พบข้อมูลส่วนตัว",
+        "ai": "ความเหมาะสมกับงาน (Claude)",
+        "ai_before": "ก่อนปรับตามความพร้อมให้ ATS อ่าน",
+        "components": "องค์ประกอบ",
+        "knockout": "ไม่ผ่านคุณสมบัติขั้นต่ำ",
+        "years": "ต้องการ {need:g} ปีขึ้นไป พบ {have:g} ปี",
+        "evidence": "หลักฐาน",
+        "reason": "เหตุผล",
+        "low_confidence": "ไม่มั่นใจ ผลโหวต",
+        "notes": "หมายเหตุ",
+        "cost": "ค่าใช้จ่ายของการวิเคราะห์นี้",
+        "client": "ลูกค้า",
+        "component_names": "ข้อจำเป็น|ข้อพิจารณาพิเศษ|ประสบการณ์|keyword|การศึกษา",
+    },
+}
+
+PII_LABELS: Final[dict[Language, dict[PiiKind, str]]] = {
+    "en": {
+        PiiKind.NAME: "names",
+        PiiKind.EMAIL: "e-mail",
+        PiiKind.PHONE: "phone",
+        PiiKind.NATIONAL_ID: "national ID",
+        PiiKind.ADDRESS: "address",
+        PiiKind.PROFILE_URL: "profile URL",
+        PiiKind.MESSAGING_ID: "messaging ID",
+        PiiKind.DATE_OF_BIRTH: "date of birth",
+        PiiKind.RELIGION: "religion",
+        PiiKind.MARITAL_STATUS: "marital status",
+    },
+    "th": {
+        PiiKind.NAME: "ชื่อ",
+        PiiKind.EMAIL: "อีเมล",
+        PiiKind.PHONE: "เบอร์โทร",
+        PiiKind.NATIONAL_ID: "เลขบัตรประชาชน",
+        PiiKind.ADDRESS: "ที่อยู่",
+        PiiKind.PROFILE_URL: "ลิงก์โปรไฟล์",
+        PiiKind.MESSAGING_ID: "ไอดีแชท",
+        PiiKind.DATE_OF_BIRTH: "วันเกิด",
+        PiiKind.RELIGION: "ศาสนา",
+        PiiKind.MARITAL_STATUS: "สถานภาพสมรส",
+    },
+}
