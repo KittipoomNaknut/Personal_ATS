@@ -45,7 +45,11 @@ select = [
   "SIM",      # simplify
   "RUF",      # ruff-specific
   "PT",       # pytest style
+  "TID251",   # banned APIs (listed below)
 ]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"PIL.ImageMath".msg = "CVE-2026-137940: crashes the process. See docs/security/CVE-2026-137940.md"
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "S105", "S106"]

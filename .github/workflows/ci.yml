@@ -80,5 +80,9 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - name: Export locked requirements
         run: uv export --locked --all-groups --no-emit-workspace --format requirements-txt -o requirements.audit.txt
+      # CVE-2026-137940 (pillow) has no fixed release yet and is unreachable here.
+      # Remove the exception with the pillow 13.1.0 upgrade: docs/security/CVE-2026-137940.md
       - name: pip-audit
-        run: uvx "pip-audit==${PIP_AUDIT_VERSION}" --strict --require-hashes --disable-pip -r requirements.audit.txt
+        run: >-
+          uvx "pip-audit==${PIP_AUDIT_VERSION}" --strict --require-hashes --disable-pip
+          --ignore-vuln CVE-2026-137940 -r requirements.audit.txt
